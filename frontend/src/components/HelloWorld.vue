@@ -1,3 +1,10 @@
+<!--
+所属模块：初始化示例
+文件职责：现有Vue示例组件，后续由本人决定是否替换。
+对应计划：plan.md 第7步。
+编写说明：保留已有初始化内容；后续由本人逐步修改。
+-->
+
 <script setup>
 import { ref } from 'vue'
 import heroImg from '../assets/hero.png'
