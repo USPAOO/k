@@ -1,6 +1,32 @@
-<!--
-所属模块：消息记录 F06
-文件职责：数据库消息ID、房间、发送者、文字内容及隐藏状态的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.MessageMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.Message">
+        <id column="id" property="id"/>
+        <result column="room_id" property="roomId"/>
+        <result column="sender_id" property="senderId"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="hidden" property="hidden"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.Message"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO messages (room_id, sender_id, content)
+        VALUES (#{roomId}, #{senderId}, #{content})
+    </insert>
+
+    <!-- 6.1.5 稳定排序：时间相同以 ID 作次序 -->
+    <select id="selectByRoomId" resultMap="BaseResultMap">
+        SELECT * FROM messages
+        WHERE room_id = #{roomId} AND hidden = 0
+        ORDER BY created_at ASC, id ASC
+            LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="updateHidden">
+        UPDATE messages SET hidden = #{hidden} WHERE id = #{id}
+    </update>
+
+</mapper>

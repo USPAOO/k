@@ -1,6 +1,31 @@
-<!--
-所属模块：课程 F02
-文件职责：课程名称、启用状态及数据库字段的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.CourseMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.Course">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="enabled" property="enabled"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.Course"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO courses (name, enabled)
+        VALUES (#{name}, #{enabled})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM courses WHERE id = #{id}
+    </select>
+
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT * FROM courses WHERE enabled = 1
+    </select>
+
+    <update id="updateEnabled">
+        UPDATE courses SET enabled = #{enabled} WHERE id = #{id}
+    </update>
+
+</mapper>

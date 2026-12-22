@@ -28,7 +28,7 @@ BEGIN
 
     START TRANSACTION;
     -- users：1名管理员、2名教师、3名学生；均为虚构账号，密码均为123456（明文）。
-    INSERT INTO users (id, username, display_name, password_hash, role) VALUES
+    INSERT INTO users (id, username, display_name, password, role) VALUES
         (1, 'admin', '演示管理员', '123456', 'ADMIN'),
         (2, 'teacher01', '演示教师甲', '123456', 'TEACHER'),
         (3, 'teacher02', '演示教师乙', '123456', 'TEACHER'),

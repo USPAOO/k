@@ -1,6 +1,38 @@
-<!--
-所属模块：账号 F01
-文件职责：用户账号、密码哈希、角色与启用状态的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="display_name" property="displayName"/>
+        <result column="password" property="password"/>
+        <result column="role" property="role"/>
+        <result column="enabled" property="enabled"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, display_name, password, role)
+        VALUES (#{username}, #{displayName}, #{password}, #{role})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <select id="selectByUsername" resultMap="BaseResultMap">
+        SELECT * FROM users WHERE username = #{username}
+    </select>
+
+    <select id="selectByRole" resultMap="BaseResultMap">
+        SELECT * FROM users WHERE role = #{role}
+    </select>
+
+    <update id="updateEnabled">
+        UPDATE users SET enabled = #{enabled}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

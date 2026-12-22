@@ -1,6 +1,72 @@
-<!--
-所属模块：问题与接单 F02、F03
-文件职责：问题正文、提问者、负责教师、状态与相关时间的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.QuestionMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.Question">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="teacher_id" property="teacherId"/>
+        <result column="course_id" property="courseId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="resolved_at" property="resolvedAt"/>
+        <result column="closed_at" property="closedAt"/>
+        <result column="close_reason" property="closeReason"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.Question"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO questions (student_id, teacher_id, course_id, title, content, status,
+                               resolved_at, closed_at, close_reason)
+        VALUES (#{studentId}, #{teacherId}, #{courseId}, #{title}, #{content}, #{status},
+                #{resolvedAt}, #{closedAt}, #{closeReason})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM questions WHERE id = #{id}
+    </select>
+
+    <!-- 命中 (course_id, status, created_at) 联合索引 -->
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT * FROM questions
+        <where>
+            <if test="courseId != null">AND course_id = #{courseId}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="updateStatus" parameterType="com.example.backend.model.Question">
+        UPDATE questions
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="resolvedAt != null">resolved_at = #{resolvedAt},</if>
+            <if test="closedAt != null">closed_at = #{closedAt},</if>
+            <if test="closeReason != null">close_reason = #{closeReason},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 接单：仅待接单且无负责教师时成功，返回影响行数 -->
+    <update id="accept">
+        UPDATE questions
+        SET teacher_id = #{teacherId}, status = 'ANSWERING', updated_at = NOW()
+        WHERE id = #{id} AND status = 'WAITING' AND teacher_id IS NULL
+    </update>
+
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT * FROM questions WHERE student_id = #{studentId}
+        ORDER BY created_at DESC, id DESC
+    </select>
+
+    <select id="selectByTeacherId" resultMap="BaseResultMap">
+        SELECT * FROM questions WHERE teacher_id = #{teacherId}
+        ORDER BY created_at DESC, id DESC
+    </select>
+
+</mapper>

@@ -1,6 +1,44 @@
-<!--
-所属模块：房间成员 F05
-文件职责：成员类型、加入时间及活跃状态的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.RoomMemberMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.RoomMember">
+        <id column="id" property="id"/>
+        <result column="room_id" property="roomId"/>
+        <result column="user_id" property="userId"/>
+        <result column="member_type" property="memberType"/>
+        <result column="joined_at" property="joinedAt"/>
+        <result column="active" property="active"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.RoomMember"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO room_members (room_id, user_id, member_type)
+        VALUES (#{roomId}, #{userId}, #{memberType})
+    </insert>
+
+    <select id="selectByRoomId" resultMap="BaseResultMap">
+        SELECT * FROM room_members WHERE room_id = #{roomId} AND active = 1
+    </select>
+
+    <!-- 联合唯一查询 -->
+    <select id="selectByRoomIdAndUserId" resultMap="BaseResultMap">
+        SELECT * FROM room_members WHERE room_id = #{roomId} AND user_id = #{userId}
+    </select>
+
+    <!-- 命中 用户+active 索引 -->
+    <select id="selectActiveByUserId" resultMap="BaseResultMap">
+        SELECT * FROM room_members WHERE user_id = #{userId} AND active = 1
+    </select>
+
+    <!-- 保留历史：只改 active，不物理删除 -->
+    <update id="updateActive">
+        UPDATE room_members SET active = #{active} WHERE id = #{id}
+    </update>
+
+    <!-- 入房前校验 10 人上限 -->
+    <select id="countActiveByRoomId" resultType="int">
+        SELECT COUNT(*) FROM room_members WHERE room_id = #{roomId} AND active = 1
+    </select>
+
+</mapper>

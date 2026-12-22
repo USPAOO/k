@@ -1,6 +1,33 @@
-<!--
-所属模块：最终答案 F07
-文件职责：问题最终答案、负责教师及更新时间的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.FinalAnswerMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.FinalAnswer">
+        <id column="id" property="id"/>
+        <result column="question_id" property="questionId"/>
+        <result column="teacher_id" property="teacherId"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.FinalAnswer"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO final_answers (question_id, teacher_id, content, updated_at)
+        VALUES (#{questionId}, #{teacherId}, #{content}, #{updatedAt})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM final_answers WHERE id = #{id}
+    </select>
+
+    <!-- 一题一当前答案 -->
+    <select id="selectByQuestionId" resultMap="BaseResultMap">
+        SELECT * FROM final_answers WHERE question_id = #{questionId}
+    </select>
+
+    <update id="updateContent">
+        UPDATE final_answers SET content = #{content}, updated_at = #{updatedAt} WHERE id = #{id}
+    </update>
+
+</mapper>

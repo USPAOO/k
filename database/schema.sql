@@ -14,7 +14,7 @@ CREATE TABLE users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '用户ID',
     username VARCHAR(50) NOT NULL COMMENT '唯一登录名',
     display_name VARCHAR(50) NOT NULL COMMENT '页面显示名，不使用真实敏感信息',
-    password_hash VARCHAR(100) NOT NULL COMMENT '登录密码；本演示系统直接明文存储（仅限毕设演示，真实系统必须哈希加密）',
+    password VARCHAR(100) NOT NULL COMMENT '登录密码',
     role VARCHAR(16) NOT NULL COMMENT 'STUDENT学生、TEACHER教师、ADMIN管理员',
     enabled BOOLEAN NOT NULL DEFAULT TRUE COMMENT '账号是否启用',
     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),

@@ -1,6 +1,37 @@
-<!--
-所属模块：成员邀请 F05
-文件职责：令牌哈希、有效期、使用人和使用时间的参数化SQL与结果映射。
-对应计划：plan.md 第6.1及对应业务阶段步。
-编写说明：自行补齐MyBatis XML结构、命名空间与SQL；本文件目前仅含注释。
--->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.backend.mapper.RoomInvitationMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.backend.model.RoomInvitation">
+        <id column="id" property="id"/>
+        <result column="room_id" property="roomId"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="token_hash" property="tokenHash"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="expires_at" property="expiresAt"/>
+        <result column="used_by" property="usedBy"/>
+        <result column="used_at" property="usedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.backend.model.RoomInvitation"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO room_invitations (room_id, created_by, token_hash, expires_at, used_by, used_at)
+        VALUES (#{roomId}, #{createdBy}, #{tokenHash}, #{expiresAt}, #{usedBy}, #{usedAt})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM room_invitations WHERE id = #{id}
+    </select>
+
+    <select id="selectByTokenHash" resultMap="BaseResultMap">
+        SELECT * FROM room_invitations WHERE token_hash = #{tokenHash}
+    </select>
+
+    <!-- 一次使用：WHERE 带 used_by IS NULL，并发下只有第一次返回 1 -->
+    <update id="markUsed">
+        UPDATE room_invitations
+        SET used_by = #{usedBy}, used_at = #{usedAt}
+        WHERE id = #{id} AND used_by IS NULL
+    </update>
+
+</mapper>
