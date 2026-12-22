@@ -1,10 +1,8 @@
 -- 所属模块：演示初始化数据，涉及schema.sql中的全部九张表。
--- 执行顺序：选择专用空数据库，执行schema.sql，再执行本文件。
--- 在同一数据库会话中先设置@seed_password_hash为自行生成的BCrypt哈希。
--- 不提供固定密码；以下六个演示账号共用该输入哈希，仅供本地虚构数据演示。
--- 账号：demo_admin、demo_teacher_a、demo_teacher_b、demo_student_a/b/c。
--- 请在MySQL客户端会话中设置变量后SOURCE本文件；不要提交或记录实际密码。
--- 任一业务表已有数据时拒绝执行，不清空、覆盖或悄悄跳过现有记录。
+-- 执行顺序：选择专用空数据库，先执行schema.sql，再直接执行本文件，无需任何手工准备。
+-- 演示账号统一密码：123456（明文存储，仅用于本机毕设演示，不适用于真实系统）。
+-- 账号命名规则：admin管理员；teacher01、teacher02教师；student01—03学生。
+-- 任一业务表已有数据时拒绝执行，不清空、覆盖或悄悄跳过现有记录；如需重置请手动清库后重跑。
 
 SET NAMES utf8mb4;
 SET SESSION time_zone = '+08:00';
@@ -19,12 +17,6 @@ BEGIN
         RESIGNAL;
     END;
 
-    IF @seed_password_hash IS NULL OR NOT REGEXP_LIKE(
-        @seed_password_hash, '^[$]2[aby][$](0[4-9]|[12][0-9]|3[01])[$][./A-Za-z0-9]{53}$', 'c'
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Set @seed_password_hash to a valid BCrypt hash first';
-    END IF;
-
     SELECT (SELECT COUNT(*) FROM users) + (SELECT COUNT(*) FROM courses)
         + (SELECT COUNT(*) FROM questions) + (SELECT COUNT(*) FROM rooms)
         + (SELECT COUNT(*) FROM room_members) + (SELECT COUNT(*) FROM room_invitations)
@@ -35,14 +27,14 @@ BEGIN
     END IF;
 
     START TRANSACTION;
-    -- users：1名管理员、2名教师、3名学生；均为虚构账号。
+    -- users：1名管理员、2名教师、3名学生；均为虚构账号，密码均为123456（明文）。
     INSERT INTO users (id, username, display_name, password_hash, role) VALUES
-        (1, 'demo_admin', '演示管理员', @seed_password_hash, 'ADMIN'),
-        (2, 'demo_teacher_a', '演示教师甲', @seed_password_hash, 'TEACHER'),
-        (3, 'demo_teacher_b', '演示教师乙', @seed_password_hash, 'TEACHER'),
-        (4, 'demo_student_a', '演示同学甲', @seed_password_hash, 'STUDENT'),
-        (5, 'demo_student_b', '演示同学乙', @seed_password_hash, 'STUDENT'),
-        (6, 'demo_student_c', '演示同学丙', @seed_password_hash, 'STUDENT');
+        (1, 'admin', '演示管理员', '123456', 'ADMIN'),
+        (2, 'teacher01', '演示教师甲', '123456', 'TEACHER'),
+        (3, 'teacher02', '演示教师乙', '123456', 'TEACHER'),
+        (4, 'student01', '演示同学甲', '123456', 'STUDENT'),
+        (5, 'student02', '演示同学乙', '123456', 'STUDENT'),
+        (6, 'student03', '演示同学丙', '123456', 'STUDENT');
 
     -- courses：3门计算机课程。
     INSERT INTO courses (id, name) VALUES (1, 'Java程序设计'), (2, '数据库原理'), (3, '计算机网络');
@@ -101,4 +93,3 @@ DELIMITER ;
 
 CALL qa_initialize_demo();
 DROP PROCEDURE qa_initialize_demo;
-SET @seed_password_hash = NULL;

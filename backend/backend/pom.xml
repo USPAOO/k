@@ -32,23 +32,71 @@
         <url/>
     </scm>
     <properties>
-        <java.version>17</java.version>
+        <!-- 与本机 Oracle JDK 21 及毕业设计技术基线一致 -->
+        <java.version>21</java.version>
+        <!-- MyBatis 与 MySQL 驱动不由 Spring Boot 管理版本，需显式声明，便于统一控制 -->
+        <mybatis-starter.version>4.1.0</mybatis-starter.version>
+        <mysql-connector.version>9.6.0</mysql-connector.version>
     </properties>
     <dependencies>
+        <!-- Spring Boot 核心启动器：自动配置、日志、YAML/properties 支持等基础能力 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
 
+        <!-- 测试启动器：JUnit 5、Spring Test、AssertJ 等；仅测试阶段使用 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
+        <!-- Spring MVC：提供 HTTP REST 接口能力（内嵌 Tomcat） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- WebSocket：答疑室多人实时文字通信的核心依赖（本课题关键功能 F04） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- Spring Security：登录认证、Session 会话、角色权限控制（功能 F01） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- Bean Validation：对请求参数做 @NotNull、@Size 等注解式校验 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- MyBatis 的 Spring Boot 集成：扫描 Mapper 接口、管理 SqlSession，配合 resources/mapper 下的 XML 写 SQL。
+             版本 4.1.0 对应 Spring Boot 4.x 版本线，与本项目的 Boot 4.2.0 匹配。 -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>${mybatis-starter.version}</version>
+        </dependency>
+
+        <!-- MySQL JDBC 驱动：连接 MySQL 8.x 数据库；仅运行时需要，不参与编译 -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql-connector.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Spring Security 测试支持：@WithMockUser 等，便于编写权限与越权访问测试；仅测试阶段使用 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
