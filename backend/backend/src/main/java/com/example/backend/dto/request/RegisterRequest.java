@@ -6,6 +6,7 @@
 package com.example.backend.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -14,6 +15,8 @@ public class RegisterRequest {
 
     @NotBlank(message = "用户名不能为空")
     @Size(min = 3, max = 50, message = "用户名长度需为3—50个字符")
+    // 不允许空格等特殊字符，避免出现 “k k k” 这类带空格的用户名
+    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "用户名只能包含字母、数字和下划线")
     private String username;
 
     @NotBlank(message = "显示名称不能为空")
