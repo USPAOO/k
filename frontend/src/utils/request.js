@@ -44,9 +44,11 @@ function showToast(message, type = 'error') {
 }
 
 // ========== 4. 核心请求方法 ==========
+// options.silent = true 时出错不弹提示（例如检查登录状态）
 async function request(url, options = {}) {
   const method = (options.method || 'GET').toUpperCase()
   const isWrite = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)
+  const silent = options.silent === true
 
   const headers = {
     'Content-Type': 'application/json',
@@ -73,7 +75,7 @@ async function request(url, options = {}) {
   } catch {
     const err = new Error(`请求失败（HTTP ${response.status}）`)
     err.code = response.status
-    showToast(err.message)
+    if (!silent) showToast(err.message)
     throw err
   }
 
@@ -81,7 +83,7 @@ async function request(url, options = {}) {
     const err = new Error(result.message || `请求失败（code: ${result.code}）`)
     err.code = result.code
     err.data = result.data
-    showToast(err.message)
+    if (!silent) showToast(err.message)
     throw err
   }
 
@@ -90,11 +92,14 @@ async function request(url, options = {}) {
 
 // ========== 5. 对外暴露的便捷方法 ==========
 export const http = {
-  get: (url, params) => {
+  get: (url, params, options = {}) => {
+    // 过滤 null、undefined 和空字符串，避免拼出 courseId=undefined 这样的参数
     const query = params
-      ? '?' + new URLSearchParams(params).toString()
+      ? '?' + new URLSearchParams(
+          Object.entries(params).filter(([, v]) => v !== null && v !== undefined && v !== ''),
+        ).toString()
       : ''
-    return request(url + query, { method: 'GET' })
+    return request(url + query, { method: 'GET', ...options })
   },
   post: (url, body) => request(url, { method: 'POST', body }),
   put: (url, body) => request(url, { method: 'PUT', body }),

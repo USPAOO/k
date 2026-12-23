@@ -5,6 +5,7 @@
  */
 package com.example.backend.security;
 
+import com.example.backend.common.ApiResponse;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -46,19 +47,18 @@ public class AuthenticationResponseHandler implements
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
                                         Authentication authentication) throws IOException {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("message", "登录成功");
+        Map<String, Object> data = new LinkedHashMap<>();
         if (authentication.getPrincipal() instanceof LoginUser loginUser) {
-            body.put("id", loginUser.getId());
-            body.put("username", loginUser.getUsername());
-            body.put("displayName", loginUser.getDisplayName());
-            body.put("role", loginUser.getRole());
+            data.put("id", loginUser.getId());
+            data.put("username", loginUser.getUsername());
+            data.put("displayName", loginUser.getDisplayName());
+            data.put("role", loginUser.getRole());
         }
         CsrfToken csrfToken = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
         if (csrfToken != null) {
-            body.put("csrfToken", csrfToken.getToken());
+            data.put("csrfToken", csrfToken.getToken());
         }
-        write(response, HttpServletResponse.SC_OK, body);
+        write(response, HttpServletResponse.SC_OK, ApiResponse.success(data));
     }
 
     @Override
@@ -66,31 +66,32 @@ public class AuthenticationResponseHandler implements
                                         HttpServletResponse response,
                                         AuthenticationException exception) throws IOException {
         // 不暴露账号是否存在、密码是否正确等内部细节
-        write(response, HttpServletResponse.SC_UNAUTHORIZED, Map.of("message", "用户名或密码错误"));
+        write(response, HttpServletResponse.SC_UNAUTHORIZED, ApiResponse.error(401, "用户名或密码错误"));
     }
 
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
-        write(response, HttpServletResponse.SC_UNAUTHORIZED, Map.of("message", "未登录或登录已失效"));
+        write(response, HttpServletResponse.SC_UNAUTHORIZED, ApiResponse.error(401, "未登录或登录已失效"));
     }
 
     @Override
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {
-        write(response, HttpServletResponse.SC_FORBIDDEN, Map.of("message", "权限不足"));
+        write(response, HttpServletResponse.SC_FORBIDDEN, ApiResponse.error(403, "权限不足"));
     }
 
     @Override
     public void onLogoutSuccess(HttpServletRequest request,
                                 HttpServletResponse response,
                                 Authentication authentication) throws IOException {
-        write(response, HttpServletResponse.SC_OK, Map.of("message", "已退出"));
+        write(response, HttpServletResponse.SC_OK, ApiResponse.success());
     }
 
-    private void write(HttpServletResponse response, int status, Map<String, Object> body) throws IOException {
+    /** 认证相关响应同样使用统一的 {code, message, data} 结构。 */
+    private void write(HttpServletResponse response, int status, ApiResponse<?> body) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");

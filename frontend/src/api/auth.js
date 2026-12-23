@@ -27,6 +27,7 @@ export function logout(){
 }
 
 //获取当前用户
-export function getUser(){
-    return http.get('/auth/me');
+// silent：未登录(401)时由调用方自行处理，不弹错误提示
+export function getUser() {
+  return http.get('/auth/me', undefined, { silent: true })
 }
