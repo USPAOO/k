@@ -45,10 +45,13 @@ export const useAuthStore = defineStore('auth', () => {
     await authApi.register(form)
   }
 
-  // 退出：清空本地状态
+  // 退出：无论接口是否成功，都清空本地状态
   async function logout() {
     try {
       await authApi.logout()
+    } catch (e) {
+      // 退出接口失败不影响本地清理
+      console.error(e)
     } finally {
       user.value = null
       initialized.value = false
