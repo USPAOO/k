@@ -41,4 +41,14 @@ public interface QuestionMapper {
 
     /** 查询某教师负责的问题。 */
     List<Question> selectByTeacherId(@Param("teacherId") Long teacherId);
+
+    /** 统计列表条件的问题总数（与 selectList 条件一致）。 */
+    long countList(@Param("courseId") Long courseId, @Param("status") String status);
+
+    /** 问题大厅摘要列表：关联课程名和提问学生显示名，不含正文。 */
+    List<com.example.backend.dto.response.QuestionSummaryResponse> selectSummaryList(
+            @Param("courseId") Long courseId,
+            @Param("status") String status,
+            @Param("offset") int offset,
+            @Param("limit") int limit);
 }

@@ -69,4 +69,33 @@
         ORDER BY created_at DESC, id DESC
     </select>
 
+    <!-- 与 selectList 使用相同过滤条件，用于分页总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM questions
+        <where>
+            <if test="courseId != null">AND course_id = #{courseId}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+    </select>
+
+    <!-- 大厅摘要：关联课程名和提问学生显示名，不查询正文 -->
+    <select id="selectSummaryList" resultType="com.example.backend.dto.response.QuestionSummaryResponse">
+        SELECT q.id,
+               q.title,
+               q.course_id       AS courseId,
+               c.name            AS courseName,
+               q.status,
+               u.display_name    AS studentName,
+               q.created_at      AS createdAt
+        FROM questions q
+        JOIN courses c ON c.id = q.course_id
+        JOIN users u ON u.id = q.student_id
+        <where>
+            <if test="courseId != null">AND q.course_id = #{courseId}</if>
+            <if test="status != null">AND q.status = #{status}</if>
+        </where>
+        ORDER BY q.created_at DESC, q.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
 </mapper>

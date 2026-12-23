@@ -24,7 +24,16 @@ const routes = [
     meta: { requiresAuth: true },
     children: [
       { path: '', redirect: '/app/home' },
+      // 问题大厅（所有人）
       { path: 'home', name: 'home', component: () => import('../views/questions/QuestionHallView.vue') },
+      // 发布问题（学生）
+      { path: 'questions/create', name: 'question-create', component: () => import('../views/questions/QuestionCreateView.vue') },
+      // 我的问题（学生）
+      { path: 'questions/mine', name: 'my-questions', component: () => import('../views/questions/MyQuestionsView.vue') },
+      // 问题详情（有权限的用户）
+      { path: 'questions/:id', name: 'question-detail', component: () => import('../views/questions/QuestionDetailView.vue') },
+      // 教师待答
+      { path: 'teacher/pending', name: 'teacher-pending', component: () => import('../views/teacher/PendingQuestionsView.vue') },
     ],
   },
   // 403 与 404
