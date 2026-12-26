@@ -7,7 +7,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getQuestionDetail, withdrawQuestion } from '../../api/questions'
+import { getQuestionDetail, withdrawQuestion, acceptQuestion } from '../../api/questions'
 import { statusLabel, statusTagType } from '../../constants/questionStatus'
 
 const route = useRoute()
@@ -42,6 +42,17 @@ async function withdraw() {
     await withdrawQuestion(detail.value.id)
     ElMessage.success('已撤回')
     load()
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+// 教师接单
+async function accept() {
+  try {
+    const data = await acceptQuestion(detail.value.id)
+    ElMessage.success('接单成功，已建立答疑室')
+    router.push(`/app/rooms/${data.roomId}`)
   } catch (e) {
     console.error(e)
   }
@@ -86,8 +97,7 @@ onMounted(load)
       <!-- 可执行的操作，由后端返回的 canWithdraw / canAccept 决定 -->
       <div class="actions">
         <el-button v-if="detail.canWithdraw" type="danger" plain @click="withdraw">撤回问题</el-button>
-        <!-- 接单功能属于 F03，后续实现 -->
-        <el-button v-if="detail.canAccept" type="primary" disabled>接单（F03 待实现）</el-button>
+        <el-button v-if="detail.canAccept" type="primary" @click="accept">接单并进入答疑室</el-button>
       </div>
     </template>
   </el-card>

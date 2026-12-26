@@ -79,4 +79,11 @@ public class QuestionController {
         questionService.withdraw(id);
         return ApiResponse.success();
     }
+
+    /** 教师接单并建立答疑室。 */
+    @PostMapping("/{id}/accept")
+    public ApiResponse<Map<String, Long>> accept(@PathVariable Long id) {
+        Long roomId = questionService.accept(id);
+        return ApiResponse.success(Map.of("roomId", roomId));
+    }
 }

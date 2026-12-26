@@ -14,10 +14,15 @@ import com.example.backend.dto.response.QuestionDetailResponse;
 import com.example.backend.dto.response.QuestionSummaryResponse;
 import com.example.backend.mapper.CourseMapper;
 import com.example.backend.mapper.QuestionMapper;
+import com.example.backend.mapper.RoomMapper;
+import com.example.backend.mapper.RoomMemberMapper;
 import com.example.backend.mapper.UserMapper;
 import com.example.backend.model.Course;
 import com.example.backend.model.Question;
+import com.example.backend.model.Room;
+import com.example.backend.model.RoomMember;
 import com.example.backend.model.User;
+import com.example.backend.model.enums.MemberType;
 import com.example.backend.model.enums.QuestionStatus;
 import com.example.backend.model.enums.UserRole;
 import com.example.backend.security.CurrentUser;
@@ -38,15 +43,21 @@ public class QuestionService {
     private final QuestionMapper questionMapper;
     private final CourseMapper courseMapper;
     private final UserMapper userMapper;
+    private final RoomMapper roomMapper;
+    private final RoomMemberMapper roomMemberMapper;
     private final CurrentUser currentUser;
 
     public QuestionService(QuestionMapper questionMapper,
                            CourseMapper courseMapper,
                            UserMapper userMapper,
+                           RoomMapper roomMapper,
+                           RoomMemberMapper roomMemberMapper,
                            CurrentUser currentUser) {
         this.questionMapper = questionMapper;
         this.courseMapper = courseMapper;
         this.userMapper = userMapper;
+        this.roomMapper = roomMapper;
+        this.roomMemberMapper = roomMemberMapper;
         this.currentUser = currentUser;
     }
 
@@ -201,6 +212,55 @@ public class QuestionService {
         update.setClosedAt(LocalDateTime.now());
         update.setCloseReason("学生撤回");
         questionMapper.updateStatus(update);
+    }
+
+    // ===================== 接单建房 =====================
+
+    /**
+     * 教师接单：写入负责教师、转 ANSWERING、建立唯一房间和两名初始成员。
+     * 普通事务保证失败时不留半个房间；顺序重复请求按已有状态拒绝。
+     */
+    @Transactional
+    public Long accept(Long id) {
+        LoginUser loginUser = currentUser.require();
+        if (!UserRole.TEACHER.getValue().equals(loginUser.getRole())) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "只有教师可以接单");
+        }
+
+        Question question = questionMapper.selectById(id);
+        if (question == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "问题不存在");
+        }
+        if (!QuestionStatus.WAITING.getValue().equals(question.getStatus())
+                || question.getTeacherId() != null) {
+            throw new BusinessException(HttpStatus.CONFLICT, "该问题已被接单或不可接单");
+        }
+
+        // 条件更新：仅 WAITING 且 teacher_id 为空时成功
+        int updated = questionMapper.accept(id, loginUser.getId());
+        if (updated != 1) {
+            throw new BusinessException(HttpStatus.CONFLICT, "该问题已被接单或不可接单");
+        }
+
+        Room room = new Room();
+        room.setQuestionId(id);
+        roomMapper.insert(room);
+
+        // 提问学生成员
+        RoomMember questioner = new RoomMember();
+        questioner.setRoomId(room.getId());
+        questioner.setUserId(question.getStudentId());
+        questioner.setMemberType(MemberType.QUESTIONER.getValue());
+        roomMemberMapper.insert(questioner);
+
+        // 负责教师成员
+        RoomMember teacher = new RoomMember();
+        teacher.setRoomId(room.getId());
+        teacher.setUserId(loginUser.getId());
+        teacher.setMemberType(MemberType.TEACHER.getValue());
+        roomMemberMapper.insert(teacher);
+
+        return room.getId();
     }
 
     // ===================== 工具方法 =====================

@@ -34,6 +34,9 @@ const routes = [
       { path: 'questions/:id', name: 'question-detail', component: () => import('../views/questions/QuestionDetailView.vue') },
       // 教师待答
       { path: 'teacher/pending', name: 'teacher-pending', component: () => import('../views/teacher/PendingQuestionsView.vue') },
+      // 我的答疑室与房间详情
+      { path: 'rooms/mine', name: 'my-rooms', component: () => import('../views/rooms/MyRoomsView.vue') },
+      { path: 'rooms/:id', name: 'chat-room', component: () => import('../views/rooms/ChatRoomView.vue') },
     ],
   },
   // 403 与 404

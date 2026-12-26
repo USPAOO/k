@@ -39,3 +39,8 @@ export function createQuestion(data) {
 export function withdrawQuestion(id) {
   return http.put(`/questions/${id}/withdraw`)
 }
+
+// 教师接单并建立答疑室
+export function acceptQuestion(id) {
+  return http.post(`/questions/${id}/accept`)
+}

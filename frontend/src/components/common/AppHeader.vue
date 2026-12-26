@@ -21,6 +21,9 @@ const menus = computed(() => {
   if (auth.role === 'TEACHER') {
     items.push({ name: 'teacher-pending', label: '待答问题' })
   }
+  if (auth.role === 'STUDENT' || auth.role === 'TEACHER') {
+    items.push({ name: 'my-rooms', label: '我的答疑室' })
+  }
   return items
 })
 
