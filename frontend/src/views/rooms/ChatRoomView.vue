@@ -8,6 +8,8 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getRoomDetail } from '../../api/rooms'
 import { statusLabel, statusTagType } from '../../constants/questionStatus'
+import InvitationDialog from '../../components/rooms/InvitationDialog.vue'
+import MemberList from '../../components/rooms/MemberList.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,6 +17,7 @@ const router = useRouter()
 const detail = ref(null)
 const loading = ref(false)
 const error = ref('')
+const invitationRef = ref(null)
 
 // 加载房间详情
 async function load() {
@@ -30,8 +33,6 @@ async function load() {
   }
 }
 
-const memberLabel = { QUESTIONER: '提问学生', TEACHER: '负责教师', INVITED: '受邀学生' }
-
 onMounted(load)
 </script>
 
@@ -40,7 +41,14 @@ onMounted(load)
     <template #header>
       <div class="card-header">
         <span>答疑室</span>
-        <el-button @click="router.back()">返回</el-button>
+        <div>
+          <el-button
+            v-if="detail && detail.canInvite"
+            type="primary"
+            @click="invitationRef && invitationRef.open()"
+          >邀请学生</el-button>
+          <el-button @click="router.back()">返回</el-button>
+        </div>
       </div>
     </template>
 
@@ -62,13 +70,12 @@ onMounted(load)
 
       <div class="section">
         <h3>房间成员（{{ detail.members.length }} 人）</h3>
-        <el-table :data="detail.members" size="small">
-          <el-table-column prop="displayName" label="显示名" />
-          <el-table-column label="身份">
-            <template #default="{ row }">{{ memberLabel[row.memberType] || row.memberType }}</template>
-          </el-table-column>
-          <el-table-column prop="joinedAt" label="加入时间" width="180" />
-        </el-table>
+        <MemberList
+          :room-id="detail.id"
+          :members="detail.members"
+          :can-remove-member="detail.canRemoveMember"
+          @changed="load"
+        />
       </div>
 
       <el-alert
@@ -77,7 +84,14 @@ onMounted(load)
         type="info"
         :closable="false"
       />
-      <p class="tip">成员邀请、实时聊天与最终答案将在 F04—F07 中实现。</p>
+      <p class="tip">实时聊天与最终答案将在 F04—F07 中实现。</p>
+
+      <InvitationDialog
+        v-if="detail.canInvite"
+        ref="invitationRef"
+        :room-id="detail.id"
+        @success="load"
+      />
     </template>
   </el-card>
 </template>

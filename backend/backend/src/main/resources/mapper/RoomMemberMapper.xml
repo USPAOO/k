@@ -17,6 +17,10 @@
         VALUES (#{roomId}, #{userId}, #{memberType})
     </insert>
 
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM room_members WHERE id = #{id}
+    </select>
+
     <select id="selectByRoomId" resultMap="BaseResultMap">
         SELECT * FROM room_members WHERE room_id = #{roomId} AND active = 1
     </select>

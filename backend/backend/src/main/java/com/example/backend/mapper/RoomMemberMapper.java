@@ -18,6 +18,9 @@ public interface RoomMemberMapper {
     /** 新增成员。 */
     int insert(RoomMember roomMember);
 
+    /** 按主键查询成员（移除时校验成员身份）。 */
+    RoomMember selectById(@Param("id") Long id);
+
     /** 查询房间内活跃成员（active=1）。 */
     List<RoomMember> selectByRoomId(@Param("roomId") Long roomId);
 
